@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AVL Tree Visualizer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <div class="header-card">
+      <h1>AVL Tree Visualizer</h1>
+      <div class="controls">
+        <input type="number" id="valueInput" placeholder="Enter value" class="input">
+        <button id="insertBtn" class="btn btn-primary">
+          <span class="icon">+</span> Insert
+        </button>
+        <button id="deleteBtn" class="btn btn-danger">
+          <span class="icon">-</span> Delete
+        </button>
+        <button id="resetBtn" class="btn btn-outline">
+          <span class="icon">↻</span> Reset
+        </button>
+      </div>
+    </div>
+
+    <div id="stepsCard" class="steps-card" style="display: none;">
+      <h2>Operation Steps</h2>
+      <div id="stepsList" class="steps-list"></div>
+    </div>
+
+    <div class="tree-card">
+      <div class="tree-header">
+        <h2>Tree Visualization</h2>
+        <div class="legend">
+          <div class="legend-item">
+            <div class="legend-color normal"></div> <span>Normal Node</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-color highlighted"></div> <span>Highlighted Node</span>
+          </div>
+          <div class="legend-item">
+            <span class="balance-text">Balance Factor</span>
+          </div>
+          <div class="legend-item">
+            <span class="height-text">Height</span>
+          </div>
+        </div>
+      </div>
+      <div class="tree-container">
+        <svg id="treeSvg" width="800" height="500">
+          <text id="emptyMessage" x="400" y="250" text-anchor="middle" fill="#6b7280" font-size="18">
+            Tree is empty. Insert some values to get started!
+          </text>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <script src="avl.js"></script>
+</body>
+</html>
