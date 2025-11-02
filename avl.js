@@ -1,140 +1,144 @@
 class AVLNode {
-  constructor(value) {
-      this.value = value;
-      this.left = null;
-      this.right = null;
-      this.height = 1;
-      this.x = 0;
-      this.y = 0;
-      this.id = `node-${Math.random().toString(36).substr(2, 9)}`;
-  }
+    constructor(value) {
+        this.value = value;
+        this.left = null;
+        this.right = null;
+        this.height = 1;
+        this.x = 0;
+        this.y = 0;
+        this.id = `node-${Math.random().toString(36).substr(2, 9)}`;
+    }
 }
 
 class AVLTree {
-  constructor() {
-      this.root = null;
-      this.steps = [];
-  }
+    constructor() {
+        this.root = null;
+        this.steps = [];
+    }
 
-  height(node) { return node ? node.height : 0; }
+    height(node) { return node ? node.height : 0; }
 
-  getBalance(node) { return node ? this.height(node.left) - this.height(node.right) : 0; }
+    getBalance(node) { return node ? this.height(node.left) - this.height(node.right) : 0; }
 
-  updateHeight(node) { node.height = 1 + Math.max(this.height(node.left), this.height(node.right)); }
+    updateHeight(node) { node.height = 1 + Math.max(this.height(node.left), this.height(node.right)); }
 
-  rotateRight(y) {
-      const x = y.left;
-      const T2 = x.right;
-      x.right = y;
-      y.left = T2;
-      this.updateHeight(y);
-      this.updateHeight(x);
-      this.steps.push({ type: "rotate-right", message: `Right rotation at node ${y.value}`, highlightedNodes: [x.id, y.id], tree: this.cloneTree(this.root) });
-      return x;
-  }
+    cloneTree(node) {
+        if (!node) return null;
+        const cloned = new AVLNode(node.value);
+        cloned.id = node.id;
+        cloned.height = node.height;
+        cloned.left = this.cloneTree(node.left);
+        cloned.right = this.cloneTree(node.right);
+        return cloned;
+    }
 
-  rotateLeft(x) {
-      const y = x.right;
-      const T2 = y.left;
-      y.left = x;
-      x.right = T2;
-      this.updateHeight(x);
-      this.updateHeight(y);
-      this.steps.push({ type: "rotate-left", message: `Left rotation at node ${x.value}`, highlightedNodes: [x.id, y.id], tree: this.cloneTree(this.root) });
-      return y;
-  }
+    rotateRight(y, steps) {
+        const x = y.left;
+        const T2 = x.right;
+        x.right = y;
+        y.left = T2;
+        this.updateHeight(y);
+        this.updateHeight(x);
+        steps.push({ type: "rotate-right", message: `Right rotation at node ${y.value}`, highlightedNodes: [x.id, y.id], tree: this.cloneTree(this.root) });
+        return x;
+    }
 
-  cloneTree(node) {
-      if (!node) return null;
-      const cloned = new AVLNode(node.value);
-      cloned.id = node.id;
-      cloned.height = node.height;
-      cloned.left = this.cloneTree(node.left);
-      cloned.right = this.cloneTree(node.right);
-      return cloned;
-  }
+    rotateLeft(x, steps) {
+        const y = x.right;
+        const T2 = y.left;
+        y.left = x;
+        x.right = T2;
+        this.updateHeight(x);
+        this.updateHeight(y);
+        steps.push({ type: "rotate-left", message: `Left rotation at node ${x.value}`, highlightedNodes: [x.id, y.id], tree: this.cloneTree(this.root) });
+        return y;
+    }
 
-  insert(value) {
-      this.steps = [];
-      this.root = this.insertNode(this.root, value);
-      this.calculatePositions();
-      return this.steps;
-  }
+    insert(value) {
+        const newSteps = [];
+        this.root = this.insertNode(this.root, value, newSteps);
+        this.calculatePositions();
+        this.steps.push(...newSteps);
+        return this.steps;
+    }
 
-  insertNode(node, value) {
-      if (!node) {
-          const newNode = new AVLNode(value);
-          this.steps.push({ type: "insert", message: `Inserted node ${value}`, highlightedNodes: [newNode.id], tree: this.cloneTree(this.root) });
-          return newNode;
-      }
-      if (value < node.value) node.left = this.insertNode(node.left, value);
-      else if (value > node.value) node.right = this.insertNode(node.right, value);
-      else return node;
+    insertNode(node, value, steps) {
+        if (!node) {
+            const newNode = new AVLNode(value);
+            steps.push({ type: "insert", message: `Inserted node ${value}`, highlightedNodes: [newNode.id], tree: this.cloneTree(this.root) });
+            return newNode;
+        }
 
-      this.updateHeight(node);
-      const balance = this.getBalance(node);
-      this.steps.push({ type: "balance-check", message: `Balance at node ${node.value}: ${balance}`, highlightedNodes: [node.id], tree: this.cloneTree(this.root) });
+        if (value < node.value) node.left = this.insertNode(node.left, value, steps);
+        else if (value > node.value) node.right = this.insertNode(node.right, value, steps);
+        else return node;
 
-      if (balance > 1 && value < node.left.value) return this.rotateRight(node);
-      if (balance < -1 && value > node.right.value) return this.rotateLeft(node);
-      if (balance > 1 && value > node.left.value) { node.left = this.rotateLeft(node.left); return this.rotateRight(node); }
-      if (balance < -1 && value < node.right.value) { node.right = this.rotateRight(node.right); return this.rotateLeft(node); }
+        this.updateHeight(node);
+        const balance = this.getBalance(node);
+        steps.push({ type: "balance-check", message: `Balance at node ${node.value}: ${balance}`, highlightedNodes: [node.id], tree: this.cloneTree(this.root) });
 
-      return node;
-  }
+        if (balance > 1 && value < node.left.value) return this.rotateRight(node, steps);
+        if (balance < -1 && value > node.right.value) return this.rotateLeft(node, steps);
+        if (balance > 1 && value > node.left.value) { node.left = this.rotateLeft(node.left, steps); return this.rotateRight(node, steps); }
+        if (balance < -1 && value < node.right.value) { node.right = this.rotateRight(node.right, steps); return this.rotateLeft(node, steps); }
 
-  delete(value) {
-      this.steps = [];
-      this.root = this.deleteNode(this.root, value);
-      this.calculatePositions();
-      return this.steps;
-  }
+        return node;
+    }
 
-  deleteNode(node, value) {
-      if (!node) return null;
+    delete(value) {
+        const newSteps = [];
+        this.root = this.deleteNode(this.root, value, newSteps);
+        this.calculatePositions();
+        this.steps.push(...newSteps);
+        return this.steps;
+    }
 
-      if (value < node.value) node.left = this.deleteNode(node.left, value);
-      else if (value > node.value) node.right = this.deleteNode(node.right, value);
-      else {
-          this.steps.push({ type: "delete", message: `Deleting node ${node.value}`, highlightedNodes: [node.id], tree: this.cloneTree(this.root) });
-          if (!node.left || !node.right) node = node.left || node.right;
-          else {
-              const temp = this.getMinValueNode(node.right);
-              node.value = temp.value;
-              node.right = this.deleteNode(node.right, temp.value);
-          }
-      }
+    deleteNode(node, value, steps) {
+        if (!node) return null;
 
-      if (!node) return null;
+        if (value < node.value) node.left = this.deleteNode(node.left, value, steps);
+        else if (value > node.value) node.right = this.deleteNode(node.right, value, steps);
+        else {
+            steps.push({ type: "delete", message: `Deleting node ${node.value}`, highlightedNodes: [node.id], tree: this.cloneTree(this.root) });
+            if (!node.left || !node.right) node = node.left || node.right;
+            else {
+                const temp = this.getMinValueNode(node.right);
+                node.value = temp.value;
+                node.right = this.deleteNode(node.right, temp.value, steps);
+            }
+        }
 
-      this.updateHeight(node);
-      const balance = this.getBalance(node);
-      this.steps.push({ type: "balance-check", message: `Balance at node ${node.value}: ${balance}`, highlightedNodes: [node.id], tree: this.cloneTree(this.root) });
+        if (!node) return null;
 
-      if (balance > 1 && this.getBalance(node.left) >= 0) return this.rotateRight(node);
-      if (balance > 1 && this.getBalance(node.left) < 0) { node.left = this.rotateLeft(node.left); return this.rotateRight(node); }
-      if (balance < -1 && this.getBalance(node.right) <= 0) return this.rotateLeft(node);
-      if (balance < -1 && this.getBalance(node.right) > 0) { node.right = this.rotateRight(node.right); return this.rotateLeft(node); }
+        this.updateHeight(node);
+        const balance = this.getBalance(node);
+        steps.push({ type: "balance-check", message: `Balance at node ${node.value}: ${balance}`, highlightedNodes: [node.id], tree: this.cloneTree(this.root) });
 
-      return node;
-  }
+        if (balance > 1 && this.getBalance(node.left) >= 0) return this.rotateRight(node, steps);
+        if (balance > 1 && this.getBalance(node.left) < 0) { node.left = this.rotateLeft(node.left, steps); return this.rotateRight(node, steps); }
+        if (balance < -1 && this.getBalance(node.right) <= 0) return this.rotateLeft(node, steps);
+        if (balance < -1 && this.getBalance(node.right) > 0) { node.right = this.rotateRight(node.right, steps); return this.rotateLeft(node, steps); }
 
-  getMinValueNode(node) { while (node.left) node = node.left; return node; }
+        return node;
+    }
 
-  calculatePositions() {
-      if (!this.root) return;
-      const width = 800, levelHeight = 80;
-      this.assignPositions(this.root, width/2, 50, width/4, levelHeight);
-  }
+    getMinValueNode(node) { while (node.left) node = node.left; return node; }
 
-  assignPositions(node, x, y, xOffset, yOffset) {
-      if (!node) return;
-      node.x = x;
-      node.y = y;
-      if (node.left) this.assignPositions(node.left, x - xOffset, y + yOffset, xOffset/2, yOffset);
-      if (node.right) this.assignPositions(node.right, x + xOffset, y + yOffset, xOffset/2, yOffset);
-  }
+    calculatePositions() {
+        if (!this.root) return;
+        const width = 800, levelHeight = 80;
+        this.assignPositions(this.root, width/2, 50, width/4, levelHeight);
+    }
+
+    assignPositions(node, x, y, xOffset, yOffset) {
+        if (!node) return;
+        node.x = x;
+        node.y = y;
+        if (node.left) this.assignPositions(node.left, x - xOffset, y + yOffset, xOffset/2, yOffset);
+        if (node.right) this.assignPositions(node.right, x + xOffset, y + yOffset, xOffset/2, yOffset);
+    }
 }
+
 
 class AVLVisualizer {
   constructor() {
